@@ -24,7 +24,36 @@ import javax.swing.JOptionPane;
  */
 enum GameState { SETUP, UPDATE, DRAW, WAIT, END }
 
-enum Difficulty { EASY, NORMAL, HARD }
+/**
+ * Enum representing game difficulty levels with their associated configurations.
+ */
+enum Difficulty { 
+    EASY(GameConstants.EASY_STARTING_COINS, GameConstants.EASY_STARTING_LIVES, GameConstants.EASY_KILLS_TO_WIN),
+    NORMAL(GameConstants.NORMAL_STARTING_COINS, GameConstants.NORMAL_STARTING_LIVES, GameConstants.NORMAL_KILLS_TO_WIN),
+    HARD(GameConstants.HARD_STARTING_COINS, GameConstants.HARD_STARTING_LIVES, GameConstants.HARD_KILLS_TO_WIN);
+    
+    private final int startingCoins;
+    private final int startingLives;
+    private final int killsToWin;
+    
+    Difficulty(int startingCoins, int startingLives, int killsToWin) {
+        this.startingCoins = startingCoins;
+        this.startingLives = startingLives;
+        this.killsToWin = killsToWin;
+    }
+    
+    public int getStartingCoins() {
+        return startingCoins;
+    }
+    
+    public int getStartingLives() {
+        return startingLives;
+    }
+    
+    public int getKillsToWin() {
+        return killsToWin;
+    }
+}
 
 /**
  * This class represents the playable game.  If you create an
@@ -77,13 +106,13 @@ public class Game implements Runnable
     private boolean gameIsOver;			// indicates if game is lost
     private boolean gameIsWon;			// indicates if game is won
 
-    public int pricingMissile = 60;
+    private int pricingMissile = GameConstants.MISSILE_COST;
     private boolean placingMissile;        // true if tower is being placed
     private Tower newMissile;          // variable to hold new tower objects
     
-    int livesCounter; 					// counter for lives left
-    public int scoreCounter;					// points the user earns
-    int killsCounter;					// number of enemies destroyed
+    private int livesCounter; 					// counter for lives left
+    private int scoreCounter;					// points the user earns
+    private int killsCounter;					// number of enemies destroyed
     private int killsNeededToWin;		// number of kills needed to win (difficulty dependent)
     
     /* create enemies */
@@ -226,25 +255,8 @@ public class Game implements Runnable
         		"3. You earn money for stopping enemies, but as the game progresses, new enemies attack.\n" +
         		"4. Reach the target number of enemies stopped to win, or lose all lives to lose.");
         
-        // Set initial values based on difficulty
-        switch(difficulty) {
-            case EASY:
-                scoreCounter = 400;
-                livesCounter = 20;
-                killsNeededToWin = 250;
-                break;
-            case HARD:
-                scoreCounter = 100;
-                livesCounter = 5;
-                killsNeededToWin = 1000;
-                break;
-            case NORMAL:
-            default:
-                scoreCounter = 200;
-                livesCounter = 10;
-                killsNeededToWin = 500;
-                break;
-        }
+        // Set initial values based on difficulty using the enum's configuration
+        initializeDifficulty(difficulty);
         
         killsCounter = 0;		// begin with 0 kills
         
@@ -268,24 +280,24 @@ public class Game implements Runnable
         // Fill effects list with new LinkedList
         effects = new LinkedList<Effect>();
         
-        // initialize
+
         placingBlackHole = false;
         newBlackHole = null;
         
-        // initialize
+    
         placingSun = false;
         newSun = null;
 
-        // initialize
+        
         placingMissile = false;
         newMissile = null;
         	
-        // initialize
+        
         gameIsOver = false;
     	gameIsWon = false;
         
-        // Change the game state to start the game.
-        state = GameState.UPDATE;  // You could also enter the 'DRAW' state.
+        
+        state = GameState.UPDATE; 
     }
     
     /**
@@ -631,6 +643,119 @@ public class Game implements Runnable
     	{
     		newMissile.setPosition(mouseLocation);
     	}	
+    }
+    
+    // ========== GETTERS AND SETTERS ==========
+    
+    /**
+     * Get the current score (coins).
+     * @return current score
+     */
+    public int getScoreCounter() {
+        return scoreCounter;
+    }
+    
+    /**
+     * Set the score (coins).
+     * @param scoreCounter new score value
+     */
+    public void setScoreCounter(int scoreCounter) {
+        this.scoreCounter = scoreCounter;
+    }
+    
+    /**
+     * Get the number of lives remaining.
+     * @return lives counter
+     */
+    public int getLivesCounter() {
+        return livesCounter;
+    }
+    
+    /**
+     * Set the number of lives.
+     * @param livesCounter new lives value
+     */
+    public void setLivesCounter(int livesCounter) {
+        this.livesCounter = livesCounter;
+    }
+    
+    /**
+     * Get the number of enemies killed.
+     * @return kills counter
+     */
+    public int getKillsCounter() {
+        return killsCounter;
+    }
+    
+    /**
+     * Set the kills counter.
+     * @param killsCounter new kills value
+     */
+    public void setKillsCounter(int killsCounter) {
+        this.killsCounter = killsCounter;
+    }
+    
+    /**
+     * Get the price of a missile tower.
+     * @return missile tower price
+     */
+    public int getPricingMissile() {
+        return pricingMissile;
+    }
+    
+    // ========== UTILITY METHODS ==========
+    
+    /**
+     * Initialize game counters based on selected difficulty.
+     * @param difficulty the chosen difficulty level
+     */
+    private void initializeDifficulty(Difficulty difficulty) {
+        scoreCounter = difficulty.getStartingCoins();
+        livesCounter = difficulty.getStartingLives();
+        killsNeededToWin = difficulty.getKillsToWin();
+    }
+    
+    /**
+     * Check if the player can afford a given price.
+     * @param price the cost to check
+     * @return true if player has enough coins
+     */
+    public boolean canAfford(int price) {
+        return scoreCounter >= price;
+    }
+    
+    /**
+     * Attempt to buy a missile tower at the given position.
+     * @param position where to place the tower
+     * @return true if purchase was successful, false otherwise
+     */
+    public boolean buyMissileTower(Coordinate position) {
+        if (!canAfford(pricingMissile)) {
+            return false;
+        }
+        
+        // Deduct the cost
+        scoreCounter -= pricingMissile;
+        
+        // Create and add the tower
+        Missile missile = new Missile(position);
+        towers.add(missile);
+        
+        return true;
+    }
+    
+    /**
+     * Check if an enemy is within range of a tower.
+     * @param towerPos tower position
+     * @param enemyPos enemy position
+     * @param range interaction range
+     * @return true if enemy is within range
+     */
+    public boolean isInRange(Coordinate towerPos, Coordinate enemyPos, int range) {
+        double dx = enemyPos.getX() - towerPos.getX();
+        double dy = enemyPos.getY() - towerPos.getY();
+        double distance = Math.sqrt(dx * dx + dy * dy);
+        return distance <= range;
     }
 
 }

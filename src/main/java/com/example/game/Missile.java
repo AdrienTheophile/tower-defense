@@ -4,7 +4,7 @@ import java.util.List;
 
 public class Missile extends Tower {
 
-    public int interactDistance = 200;
+    private int interactDistance = GameConstants.MISSILE_RANGE;
 
     /**
      * Constructor
@@ -16,6 +16,14 @@ public class Missile extends Tower {
         this.position = pos;
         this.anchorX = -60;
 		this.anchorY = -60;
+    }
+    
+    /**
+     * Get the range of this missile tower.
+     * @return the interaction distance
+     */
+    public int getRange() {
+        return interactDistance;
     }
 
     void interact(Game game, double deltaTime) {

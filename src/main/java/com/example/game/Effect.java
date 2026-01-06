@@ -44,8 +44,8 @@ abstract public class Effect
 			if(dist < 40)	
 			{	
 				game.enemies.remove(e);
-				game.scoreCounter += 3;
-				game.killsCounter += 1;
+				game.setScoreCounter(game.getScoreCounter() + 3);
+				game.setKillsCounter(game.getKillsCounter() + 1);
 			}
 		}
 	}
